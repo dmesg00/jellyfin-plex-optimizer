@@ -5,7 +5,7 @@ Optimize images for Jellyfin and Plex to save disk space
 ## Install dependencies:
 
 ```
-sudo apt install ffmpeg imagemagick 
+sudo apt install ffmpeg imagemagick zsh 
 ```
 
 ## Install:
