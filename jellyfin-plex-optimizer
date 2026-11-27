@@ -76,12 +76,12 @@ for folder_scan in ${optimize_folders} ; do
           if (( ${rel_file} == 860 )) ; then
             echo > /dev/null
           elif (( ${rel_file} > 860 )) ; then
-            convert -resize 860x1290 "${file}" "${file}"
+            convert -resize 860x1290 "${file}" "${file}" 2> /dev/null
             count_optimized=$((${count_optimized} + 1))
             #echo "Optimized: ${file}"
             echo -n -e "\rOptimized: ${folder_scan} (${count_optimized} files)"
           else
-            convert -resize 400x600 "${file}" "${file}"
+            convert -resize 400x600 "${file}" "${file}" 2> /dev/null
             count_optimized=$((${count_optimized} + 1))
             #echo "Optimized: ${file}"
             echo -n -e "\rOptimized: ${folder_scan} (${count_optimized} files)"
