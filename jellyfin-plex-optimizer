@@ -72,7 +72,7 @@ for folder_scan in ${optimize_folders} ; do
     while read file; do
       rel_file=$(ffmpeg -i "${file}" 2>&1 | grep Stream | grep -Po '\d{3,5}x\d{3,5}' 2> /dev/null | head -1 | cut -d "x" -f 1)
       if [[ ! -z "${rel_file}" ]] ; then
-        if (( ${rel_file} > 501 )) ; then
+        if (( ${rel_file} > 400 )) ; then
           if (( ${rel_file} == 860 )) ; then
             echo > /dev/null
           elif (( ${rel_file} > 860 )) ; then
