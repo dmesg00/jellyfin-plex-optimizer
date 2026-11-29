@@ -59,7 +59,7 @@ else
   exit
 fi
 
-print "[$(date '+%Y-%m-%d %H:%M:%S')] The execution of jellyfin-plex-optimizer has begun" >> ${registry_log}
+print "[$(date '+%Y-%m-%d %H:%M:%S')] Execution of jellyfin-plex-optimizer initialized" >> ${registry_log}
 print ""
 print "Running jellyfin-plex-optimizer"
 print "Log: ${registry_log}"
