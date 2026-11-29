@@ -21,7 +21,7 @@ administrador=$?
 if (( ${administrador} == 0 )) ; then
   rm -rf /etc/root
 else
-  echo "jellyfin-plex-optimizer: root permissions are required"
+  print "jellyfin-plex-optimizer: root permissions are required"
   exit
 fi
 
@@ -38,8 +38,8 @@ for checkPath in ${path_check} ; do
   done
 done
 for notFound in ${dependencies} ; do
-  check_found_one=$(echo ${dependencies_found} | grep " ${notFound}")
-  check_found_two=$(echo ${dependencies_found} | grep "${notFound} ")
+  check_found_one=$(print ${dependencies_found} | grep " ${notFound}")
+  check_found_two=$(print ${dependencies_found} | grep "${notFound} ")
   if_not_found="${check_found_one}${check_found_two}"
   if [[ -z "${if_not_found}" ]] ; then
     dependencies_not_found="${dependencies_not_found} ${notFound}"
@@ -47,24 +47,25 @@ for notFound in ${dependencies} ; do
 done
 # Show if all tools are installed
 if [[ -z "${dependencies_not_found}" ]] ; then
-  echo > /dev/null
+  print > /dev/null
 else
-  echo ""
-  echo "jellyfin-plex-optimizer"
-  echo ""
-  echo "Some required tools are not installed:${dependencies_not_found}"
-  echo "The process has been stopped"
-  echo ""
+  print ""
+  print "jellyfin-plex-optimizer"
+  print ""
+  print "Some required tools are not installed:${dependencies_not_found}"
+  print "The process has been stopped"
+  print ""
   exit
 fi
 
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] The execution of jellyfin-plex-optimizer has begun" >> ${registry_log}
-echo ""
-echo "Running jellyfin-plex-optimizer"
+print "[$(date '+%Y-%m-%d %H:%M:%S')] The execution of jellyfin-plex-optimizer has begun" >> ${registry_log}
+print ""
+print "Running jellyfin-plex-optimizer"
+print "Log: ${registry_log}"
 for folder_scan in ${optimize_folders} ; do
   if [[ -d "${folder_scan}" ]] ; then
     count_optimized=0
-    echo -n "Optimized: ${folder_scan} (0 files)"
+    print -n "Optimized: ${folder_scan} (0 files)"
     find ${folder_scan}/ -type f -name '*.jpg' -print > ${tmp_optimize}
     find ${folder_scan}/ -type f -name '*.png' -print >> ${tmp_optimize}
     find ${folder_scan}/ -type f -name '*.webp' -print >> ${tmp_optimize}
@@ -74,28 +75,29 @@ for folder_scan in ${optimize_folders} ; do
     find ${folder_scan}/ -type f -name '*.thetvdb_*' -print >> ${tmp_optimize}
     find ${folder_scan}/ -type f -name '*.plexthememusic_*' -print >> ${tmp_optimize}
     while read file; do
-      rel_file=$(ffmpeg -i "${file}" 2>&1 | grep Stream | grep -Po '\d{3,5}x\d{3,5}' 2> /dev/null | head -1 | cut -d "x" -f 1)
+      rel_file=$(ffmpeg -i "${file}" 2>&1 | grep Stream | grep -Po '\d{3,5}x\d{3,5}' 2> /dev/null | head -n 1 | cut -d "x" -f 1)
       if [[ ! -z "${rel_file}" ]] ; then
         if (( ${rel_file} > 400 )) ; then
           if (( ${rel_file} == 860 )) ; then
-            echo > /dev/null
+            print > /dev/null
           elif (( ${rel_file} > 860 )) ; then
             convert -resize 860x1290 "${file}" "${file}" 2> /dev/null
             count_optimized=$((${count_optimized} + 1))
-            #echo "Optimized: ${file}"
-            echo -n -e "\rOptimized: ${folder_scan} (${count_optimized} files)"
+            #print "Optimized: ${file}"
+            print -n "\rOptimized: ${folder_scan} (${count_optimized} files)"
           else
             convert -resize 400x600 "${file}" "${file}" 2> /dev/null
             count_optimized=$((${count_optimized} + 1))
-            #echo "Optimized: ${file}"
-            echo -n -e "\rOptimized: ${folder_scan} (${count_optimized} files)"
+            #print "Optimized: ${file}"
+            print -n "\rOptimized: ${folder_scan} (${count_optimized} files)"
           fi
         fi
       fi
     done <${tmp_optimize}
-    echo ""
+    print ""
   fi
+  print "[$(date '+%Y-%m-%d %H:%M:%S')] Optimized: ${folder_scan} (${count_optimized} files)" >> ${registry_log}
 done
-echo "Done"
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] The jellyfin-plex-optimizer process has finished" >> ${registry_log}
+print "Done"
+print "[$(date '+%Y-%m-%d %H:%M:%S')] The jellyfin-plex-optimizer process has finished" >> ${registry_log}
 
