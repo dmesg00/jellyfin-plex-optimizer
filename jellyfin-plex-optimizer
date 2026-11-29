@@ -13,6 +13,7 @@ setopt SH_WORD_SPLIT NO_NOMATCH
 optimize_folders="/var/cache/jellyfin/images /var/lib/jellyfin/metadata /var/lib/plexmediaserver/Library"
 tmp_optimize="/tmp/jellyfin-plex-optimizer.txt"
 registry_log="/var/log/jellyfin-plex-optimizer.log"
+log_lines="2000"
 ##################################
 
 # Check if process have root permissions
@@ -62,6 +63,9 @@ print "[$(date '+%Y-%m-%d %H:%M:%S')] The execution of jellyfin-plex-optimizer h
 print ""
 print "Running jellyfin-plex-optimizer"
 print "Log: ${registry_log}"
+tail -n ${log_lines} ${registry_log} > ${registry_log}.tmp
+mv ${registry_log}.tmp ${registry_log}
+rm -rf ${registry_log}.tmp
 for folder_scan in ${optimize_folders} ; do
   if [[ -d "${folder_scan}" ]] ; then
     count_optimized=0
@@ -95,8 +99,8 @@ for folder_scan in ${optimize_folders} ; do
       fi
     done <${tmp_optimize}
     print ""
+    print "[$(date '+%Y-%m-%d %H:%M:%S')] Optimized: ${folder_scan} (${count_optimized} files)" >> ${registry_log}
   fi
-  print "[$(date '+%Y-%m-%d %H:%M:%S')] Optimized: ${folder_scan} (${count_optimized} files)" >> ${registry_log}
 done
 print "Done"
 print "[$(date '+%Y-%m-%d %H:%M:%S')] The jellyfin-plex-optimizer process has finished" >> ${registry_log}
