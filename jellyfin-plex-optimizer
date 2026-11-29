@@ -4,10 +4,16 @@
 # jellyfin-plex-optimizer - Optimize images for Jellyfin & Plex #
 # Author: dmesg00@duck.com                                      #
 # License: GPLv2.0                                              #
-# Date: 16/08/2026                                              #
+# Date: 29/11/2026                                              #
 ################################################################# 
 
 setopt SH_WORD_SPLIT NO_NOMATCH
+
+# Configuration ##################
+optimize_folders="/var/cache/jellyfin/images /var/lib/jellyfin/metadata /var/lib/plexmediaserver/Library"
+tmp_optimize="/tmp/jellyfin-plex-optimizer.txt"
+registry_log="/var/log/jellyfin-plex-optimizer.log"
+##################################
 
 # Check if process have root permissions
 mkdir -p /etc/root &> /dev/null
@@ -52,9 +58,7 @@ else
   exit
 fi
 
-optimize_folders="/var/cache/jellyfin/images /var/lib/jellyfin/metadata /var/lib/plexmediaserver/Library"
-tmp_optimize="/tmp/jellyfin-plex-optimizer.txt"
-
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] The execution of jellyfin-plex-optimizer has begun" >> ${registry_log}
 echo ""
 echo "Running jellyfin-plex-optimizer"
 for folder_scan in ${optimize_folders} ; do
@@ -93,4 +97,5 @@ for folder_scan in ${optimize_folders} ; do
   fi
 done
 echo "Done"
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] The jellyfin-plex-optimizer process has finished" >> ${registry_log}
 
